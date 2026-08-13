@@ -1,5 +1,3 @@
-
-
 const button = document.querySelector('button');
 const overlay = document.getElementById('overlay');
 
@@ -16,47 +14,38 @@ button.addEventListener('click',()=>{
 });
 
 
-const myLibrary = [];
-
-function Book(title,author,pages,read){
+class Book{
+    constructor(title,author,pages,read){
     this.title = title;
     this.author = author;
     this.pages = pages;
     this.read = read;
     this.id = crypto.randomUUID();
-}
-
-// let harryPotter = new Book("Harry Potter","JK Rowling",456,"Yes")
-// myLibrary.push(harryPotter);
-
-// let got = new Book("Game of Thrones","GRRM","1000","No")
-// myLibrary.push(got)
-
-// let mockingbird = new Book("to kill a mocking bird","harper Lee","200","Yes")
-// myLibrary.push(mockingbird)
-const cards = document.getElementById('bookcards')
+    }
+};
 
 
-
-function addBooktoLibrary(myLibrary){
-    let title = document.forms[0].title.value;
-    let author = document.forms[0].author.value;
-    let pages = document.forms[0].pages.value;
-    let read = document.forms[0].read.value;
-    let newBook = new Book(title,author,pages,read)
-    myLibrary.push(newBook);
-    
-
-}
+const cards = document.getElementById('bookcards');
 
 let removeBookButtons = [];
 let toggleButtos = [];
-function displayBooks(myLibrary){
-    while(cards.firstChild){
-        cards.removeChild(cards.firstChild);
+
+class Library{
+    constructor(){
+        this.myLibrary = [];
+    }
+
+    get library(){
+        return this.myLibrary;
+    }
+    displayBooks(){
+        while(cards.firstChild){
+            cards.removeChild(cards.firstChild);
 
     }
-    for(let i in myLibrary){
+
+    
+    for(let i in this.myLibrary){
         let bookCard = document.createElement('div')
         bookCard.className = 'bookCard';
 
@@ -91,30 +80,30 @@ function displayBooks(myLibrary){
         }
 
         li1[0].textContent = 'Title';
-        li2[0].textContent = myLibrary[i].title;
+        li2[0].textContent = this.myLibrary[i].title;
 
 
         li1[1].textContent = 'Author';
-        li2[1].textContent = myLibrary[i].author;
+        li2[1].textContent = this.myLibrary[i].author;
 
 
         li1[2].textContent = 'Pages';
-        li2[2].textContent = myLibrary[i].pages;
+        li2[2].textContent = this.myLibrary[i].pages;
 
 
         li1[3].textContent = 'Read';
-        li2[3].textContent = myLibrary[i].read;
+        li2[3].textContent = this.myLibrary[i].read;
         li2[3].className = 'readStatus'
 
         let toggle = document.createElement('button');
         toggle.textContent = 'Toggle read status';
-        toggle.dataset.bookid = myLibrary[i].id;
+        toggle.dataset.bookid = this.myLibrary[i].id;
         toggle.className = 'toggleButton'
         bookCard.appendChild(toggle)
 
         // 
-        cross.dataset.bookid = myLibrary[i].id;
-        bookCard.setAttribute('id',myLibrary[i].id);
+        cross.dataset.bookid = this.myLibrary[i].id;
+        bookCard.setAttribute('id',this.myLibrary[i].id);
         cards.appendChild(bookCard)
     }
 
@@ -123,6 +112,19 @@ function displayBooks(myLibrary){
    
 
 }
+    addBooktoLibrary(){
+    let title = document.forms[0].title.value;
+    let author = document.forms[0].author.value;
+    let pages = document.forms[0].pages.value;
+    let read = document.forms[0].read.value;
+    let newBook = new Book(title,author,pages,read)
+    this.myLibrary.push(newBook);
+    
+
+}
+};
+
+let myLibrary = new Library();
 
 
 let title = document.getElementById('title');
@@ -131,7 +133,7 @@ let submit = document.getElementById('submit');
 
 submit.addEventListener('click',(event) =>{
     event.preventDefault();
-    addBooktoLibrary(myLibrary);
+    myLibrary.addBooktoLibrary();
     overlay.style.display = 'none';
     container.style.opacity = 1;
 
@@ -139,17 +141,17 @@ submit.addEventListener('click',(event) =>{
     document.forms[0].author.value = '';
     document.forms[0].pages.value = '';
     document.forms[0].read.value = '';
-    displayBooks(myLibrary);
+    myLibrary.displayBooks();
 
 
-for(let i = 0; i < myLibrary.length; i++){
+for(let i = 0; i < myLibrary.library.length; i++){
     removeBookButtons[i].addEventListener('click', () =>{
-        for(let j = 0; j < myLibrary.length; j++){
+        for(let j = 0; j < myLibrary.library.length; j++){
             // console.log(removeBookButtons[i].dataset.id)
-            if(removeBookButtons[i].dataset.bookid == myLibrary[j].id){
+            if(removeBookButtons[i].dataset.bookid == myLibrary.library[j].id){
                 document.getElementById(removeBookButtons[i].dataset.bookid).remove();//finally fucking working update: not really fuck ts ; upate : works now i think
                 
-                myLibrary.splice(j,1);
+                myLibrary.library.splice(j,1);
             }
             
         }
@@ -158,22 +160,22 @@ for(let i = 0; i < myLibrary.length; i++){
     })
 }
 
-for(let i = 0; i < myLibrary.length; i++){
+for(let i = 0; i < myLibrary.library.length; i++){
     toggleButtos[i].addEventListener('click', () =>{
         
-        for(let j = 0; j < myLibrary.length; j++){
+        for(let j = 0; j < myLibrary.library.length; j++){
             // console.log(removeBookButtons[i].dataset.id)
-            let bookCard = document.getElementById(myLibrary[j].id)
+            let bookCard = document.getElementById(myLibrary.library[j].id)
             let readstatus = bookCard.querySelector('.readStatus')
-            if(toggleButtos[i].dataset.bookid == myLibrary[j].id){
-                if(myLibrary[j].read == 'Yes'){
-                    myLibrary[j].read = 'No';
+            if(toggleButtos[i].dataset.bookid == myLibrary.library[j].id){
+                if(myLibrary.library[j].read == 'Yes'){
+                    myLibrary.library[j].read = 'No';
                     readstatus.textContent = 'No'
                    
                 }
 
-                else if(myLibrary[j].read == 'No'){
-                    myLibrary[j].read = 'Yes';
+                else if(myLibrary.library[j].read == 'No'){
+                    myLibrary.library[j].read = 'Yes';
                     readstatus.textContent = 'Yes'
                 }
 
@@ -192,56 +194,7 @@ for(let i = 0; i < myLibrary.length; i++){
 
 })
 
+myLibrary.displayBooks();
 
-
-displayBooks(myLibrary)
-
-
-// for(let i = 0; i < myLibrary.length; i++){
-//     removeBookButtons[i].addEventListener('click', () =>{
-//         for(let j = 0; j < myLibrary.length; j++){
-//             // console.log(removeBookButtons[i].dataset.id)
-//             if(removeBookButtons[i].dataset.bookid == myLibrary[j].id){
-//                 document.getElementById(removeBookButtons[i].dataset.bookid).remove();//finally fucking working update: not really fuck ts
-                
-//                 myLibrary.splice(j,1);
-//             }
-            
-//         }
-//         console.log(removeBookButtons)
-
-//     })
-// }
-
-// for(let i = 0; i < myLibrary.length; i++){
-//     toggleButtos[i].addEventListener('click', () =>{
-        
-//         for(let j = 0; j < myLibrary.length; j++){
-//             // console.log(removeBookButtons[i].dataset.id)
-//             let bookCard = document.getElementById(myLibrary[j].id)
-//             let readstatus = bookCard.querySelector('.readStatus')
-//             if(toggleButtos[i].dataset.bookid == myLibrary[j].id){
-//                 if(myLibrary[j].read == 'Yes'){
-//                     myLibrary[j].read = 'No';
-//                     readstatus.textContent = 'No'
-                   
-//                 }
-
-//                 else if(myLibrary[j].read == 'No'){
-//                     myLibrary[j].read = 'Yes';
-//                     readstatus.textContent = 'Yes'
-//                 }
-
-//                 else
-//                     alert("Invalid Read Status")
-
-
-
-//             }
-            
-//         }
-        
-//     })
-// }
 
 
